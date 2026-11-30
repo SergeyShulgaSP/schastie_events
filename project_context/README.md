@@ -70,6 +70,7 @@ data/                     — сырые данные и SQLite (только л
 
 | Результат | Где |
 |---|---|
+| Google Док «Скрипты и шаблоны менеджера K-truck» (черновик) | https://docs.google.com/document/d/1vKWS4VrPAa5-ED7rU5-wjhL2xRAzvMPQCOlaoxMhnps/edit |
 | Папка Google Диска «Память ИИ K-truck» (копия файлов project_context) | https://drive.google.com/drive/folders/1Axeno4JJ1gQWrEJS7gkXzk5JpqZdYy2Y |
 | **Google Таблица «Чек-лист задач K-truck по итогам анализа»** (60 задач, статусы) | https://docs.google.com/spreadsheets/d/1Z6lw5vrCfSuEJw0a4cBuxt_Mdn49X0sYLi6YMtEt2XQ/edit |
 | **Google Док «Итоговый анализ K-truck: проблемы и что делать»** (сводка для руководителя) | https://docs.google.com/document/d/1twPlDCtLJiXSQR5vJMMm7HsyRngHVaTVMh2uLY0um5I/edit |
