@@ -40,6 +40,8 @@ python3 amo_analytics/tg_parse.py && python3 amo_analytics/tg_analysis.py       
 python3 amo_analytics/deals_history.py                                           # ручная таблица сделок → hist_deals (xlsx в data/deals_history/)
 python3 amo_analytics/deep_analysis.py                                           # 10 направлений углублённого анализа → data/deep.json
 python3 amo_analytics/telphin_transcribe.py 50                                   # архив Telphin: расшифровать до 50, потом 100… (≈1 ч на 50)
+python3 amo_analytics/telphin_won.py                                             # звонки по сделкам с покупкой → tel_won (sampled=2), затем telphin_transcribe.py N
+python3 amo_analytics/checklist.py                                               # чек-лист → reports/k-truck-checklist.xlsx (Google Таблицу править на месте)
 python3 amo_analytics/knowledge_base.py                                          # база вопросов → SQLite + xlsx
 python3 amo_analytics/report_data.py && python3 amo_analytics/html_report.py     # наборы данных и HTML-отчёт
 python3 amo_analytics/ai_guide.py                                                # путеводитель ИИ и JSONL
@@ -69,7 +71,9 @@ python3 amo_analytics/ai_guide.py                                               
 
 - Обзвон покупателей по Google Таблице «Обзвон покупателей K-truck» — проверить выводы о причинах покупки; по согласию пользователя можно поставить в amoCRM задачи «Опрос клиента».
 - Рекомендации из отчёта по звонкам: одна цена на сайте (Москва с ЭПСМ), лист ожидания на машины в пути, два сценария звонка (новичок / уже выбрал модель), проверка шильдиков при приёмке, лизинг через партнёра — решение за руководителем.
-- Остальные звонки архива Telphin (≈3 700) не расшифрованы — при необходимости продолжить `telphin_transcribe.py N`.
+- Остальные звонки архива Telphin (3 504 из 4 082) не расшифрованы; расшифровано 578 (395 — общая выборка, 183 — сделки с покупкой). При необходимости продолжить `telphin_transcribe.py N`.
+- Чек-лист (60 задач, блок 11 — по портрету клиента): сроки и ответственные — предложение, ждут согласования руководителем.
+- Если в чек-лист добавляются задачи: дописывать строки в Google Таблицу на месте (формат копировать с предыдущей строки), расширять формулы «Готово», «По блокам», фильтр и условное форматирование; формулы через API — с «;» (русская локаль); синхронизировать `checklist.py`.
 - Ручная настройка автозадач и обязательных полей в amoCRM по инструкции (Google Док, ссылка в README) — делает пользователь или администратор.
 - Анализ соцсетей (Telegram-канал, YouTube, Авито, ВКонтакте) — ждём ссылки и формат от пользователя.
 - Ежемесячная выгрузка переписки ChatApp — можно поставить расписание.
