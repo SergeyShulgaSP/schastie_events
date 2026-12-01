@@ -1,7 +1,7 @@
 """Дилеры, площадки, оптовики в amoCRM (по просьбе пользователя 30.11.2026).
 1) Поле «Тип клиента»: + значение «Дилер / площадка / оптовик».
-2) Воронка «Партнёры»: Найден → Условия отправлены → Обсуждаем → Пробная партия → Работаем / Отказ.
-3) Теги «Оптовик», «Площадка», «Дилер», «Перекупщик» на сделку и её контакты + тип клиента в сделке —
+2) Воронка «Партнёры» — только с флагом --pipeline (пользователь 01.12.2026: пока не нужна).
+3) Общий тег «Партнёр» (один фильтр для всех) + тег типа «Оптовик», «Площадка», «Дилер», «Перекупщик» на сделку и её контакты + тип клиента в сделке —
    только для подтверждённых: data/dealers_confirmed.json (назвал руководитель) и data/dealers_decisions.json
    (решения из Google Таблицы кандидатов). Оба файла не в git.
 Запуск: python3 amo_analytics/amo_dealers.py — только показать план; --apply — применить.
@@ -11,6 +11,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from export import Amo
 
 APPLY = "--apply" in sys.argv
+PIPELINE = "--pipeline" in sys.argv
+COMMON = "Партнёр"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FIELD, VALUE = "Тип клиента", "Дилер / площадка / оптовик"
 PIPE = "Партнёры"
@@ -65,7 +67,9 @@ def main():
 
     print(f"2. Воронка «{PIPE}»")
     pipes = a.get("/leads/pipelines")["_embedded"]["pipelines"]
-    if any(p["name"] == PIPE for p in pipes):
+    if not PIPELINE:
+        print("   пропускаю (нужен флаг --pipeline)")
+    elif any(p["name"] == PIPE for p in pipes):
         print("   уже есть")
     else:
         st = []
@@ -89,8 +93,9 @@ def main():
         have = {t["name"] for t in l.get("_embedded", {}).get("tags", [])}
         cur = next((c for c in l.get("custom_fields_values") or [] if c.get("field_name") == FIELD), None)
         body = {"id": lid}
-        if tag not in have:
-            body["tags_to_add"] = [{"name": tag}]
+        add = [t for t in (COMMON, tag) if t not in have]
+        if add:
+            body["tags_to_add"] = [{"name": t} for t in add]
         if not cur and enum:
             body["custom_fields_values"] = [{"field_id": f["id"], "values": [{"enum_id": enum["id"]}]}]
         elif not cur:
@@ -98,8 +103,8 @@ def main():
         if len(body) > 1:
             upd_leads.append(body)
         for c in l.get("_embedded", {}).get("contacts", []):
-            upd_contacts.setdefault(c["id"], set()).add(tag)
-        print(f"   сделка {lid}: тег «{tag}»{' (уже есть)' if tag in have else ''}"
+            upd_contacts.setdefault(c["id"], set()).update({COMMON, tag})
+        print(f"   сделка {lid}: теги «{COMMON}», «{tag}»{' (уже есть)' if {COMMON, tag} <= have else ''}"
               f"{'; тип клиента уже: ' + cur['values'][0]['value'] if cur else '; тип клиента → «' + VALUE + '»'}"
               f"; контактов: {len(l.get('_embedded', {}).get('contacts', []))}")
     for b in upd_leads:
